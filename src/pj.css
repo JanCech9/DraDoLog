@@ -131,6 +131,11 @@
   margin-top: 0.2rem;
 }
 
+.party__hp-label {
+  min-width: 3.2rem;
+  font-size: 0.78rem;
+}
+
 .party__hp-buttons button,
 .party td .chip {
   padding: 0.1rem 0.45rem;
@@ -158,6 +163,17 @@
 
 .npc-form .npc-form__name {
   flex: 1 1 12rem;
+}
+
+.npc-form .npc-form__check {
+  flex: none;
+}
+
+.npc-form__check input {
+  width: 1.2rem;
+  height: 1.2rem;
+  margin: 0.6rem 0;
+  align-self: flex-start;
 }
 
 .npc-form .primary {

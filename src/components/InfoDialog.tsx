@@ -176,6 +176,14 @@ function PjGuide() {
             Řádek na postavu: životy (barevně při zranění a vyřazení), ÚČ, OČ, iniciativa, ÚČ na dálku,
             magenergie, postih a naložení. Řazení přepneš v poli <strong>Pořadí</strong>.
           </dd>
+          <dt>Nestvůry a smečka</dt>
+          <dd>
+            Nestvůry a cizí postavy přidáš řádkem pod tabulkou. Zaškrtni <strong>Smečka</strong> a víc kusů stejného
+            druhu bude jeden řádek s jedním útokem: každý další kus přidá +1 k ÚČ, nejvýš tolik, kolik jich na hrdinu
+            dosáhne (<strong>Naráz</strong> – 4 velikosti člověka, 6 malých). Tlačítka <strong>první</strong> zraní
+            toho v čele a zbytek rány přejde na dalšího, <strong>všichni</strong> je plošný zásah. Je to domácí
+            pravidlo, v knize není.
+          </dd>
           <dt>Postavy</dt>
           <dd>
             Karta každé postavy. <strong>Podrobnosti</strong> ukážou vlastnosti, schopnosti s % (včetně postřehu pro

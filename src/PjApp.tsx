@@ -142,9 +142,16 @@ export default function PjApp() {
           )}
         </div>
         {rows.length > 0 && (
-          <PartyTable rows={rows} onRoll={fight.roll} onNpcHp={fight.adjustHp} onNpcRemove={fight.remove} />
+          <PartyTable
+            rows={rows}
+            onRoll={fight.roll}
+            onNpcHp={fight.adjustHp}
+            onNpcHpAll={fight.adjustHpAll}
+            onNpcMember={fight.addMember}
+            onNpcRemove={fight.remove}
+          />
         )}
-        <NpcForm onAdd={fight.add} />
+        <NpcForm onAdd={fight.add} onAddPack={fight.addPack} />
 
         {party.members.length > 0 && (
           <>
