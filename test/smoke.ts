@@ -164,6 +164,58 @@ assert(proctoNeovlada('zlodej', cat.find(x => x.templateId === 'stit')!) !== nul
   assert(Object.keys(newRound(e).hody).length === 0 && newRound(e).npcs.length === 2, 'new round clears rolls, keeps monsters');
 }
 
+// Smečka (house rule): one row, one attack, +1 ÚČ per extra member that can reach the hero.
+{
+  const { emptyEncounter, addNpcs, addSmecka, addClen, adjustNpcHp, adjustNpcHpAll, clenove, combatRows, normalizeEncounter } =
+    await import('../src/state/encounter');
+  const { presila, zlomena, zakladUc } = await import('../src/rules/smecka');
+  assert(presila(1, 4) === 0 && presila(3, 4) === 2 && presila(6, 4) === 3 && presila(6, 6) === 5, 'přesila: +1 za každého dalšího, strop podle „naráz“');
+  assert(presila(0, 4) === 0, 'prázdná smečka nemá přesilu');
+  assert(!zlomena(4, 6) && zlomena(3, 6) && zlomena(2, 5) && !zlomena(0, 6), 'morálka se láme na polovině');
+  assert(zakladUc('3') === 3 && zakladUc(' -1 ') === -1 && zakladUc('5 / 3+2') === null && zakladUc('') === null, 'ÚČ jako číslo jen když je to jedno číslo');
+
+  const krysa = { name: 'Krysy', hp: 5, uc: '3', oc: 2, iniciativa: 1 };
+  let e = addSmecka(emptyEncounter(), krysa, 6, 4);
+  const id = e.npcs[0].id;
+  const pack = () => e.npcs[0];
+  assert(e.npcs.length === 1 && pack().name === 'Krysy' && clenove(pack()).join() === '5,5,5,5,5,5', 'smečka je jeden řádek se šesti kusy');
+  e = adjustNpcHp(e, id, -2);
+  assert(clenove(pack()).join() === '3,5,5,5,5,5', 'rána jde do prvního');
+  e = adjustNpcHp(e, id, -9);
+  assert(clenove(pack()).join() === '4,5,5,5', 'zbytek zranění přechází na dalšího (3 + 5 + 1)');
+  e = adjustNpcHp(e, id, 5);
+  assert(clenove(pack()).join() === '5,5,5,5', 'léčení prvního nepřeteče přes maximum');
+  e = adjustNpcHpAll(e, id, -3);
+  assert(clenove(pack()).join() === '2,2,2,2', 'plošný zásah zraní každého zvlášť');
+  e = adjustNpcHp(e, id, -1);
+  e = adjustNpcHpAll(e, id, -1);
+  assert(clenove(pack()).join() === '1,1,1' && pack().hp.current === 1, 'koho plošný zásah zabije, vypadne a další jde do čela');
+  assert(combatRows([], e)[0].hp === 3, 'řazení podle životů bere součet smečky');
+  const stored = normalizeEncounter(JSON.parse(JSON.stringify(e)))!;
+  assert(clenove(stored.npcs[0]).join() === '1,1,1' && stored.npcs[0].smecka?.puvodne === 6 && stored.npcs[0].smecka?.naraz === 4, 'smečka přežije uložení');
+  e = addClen(e, id);
+  assert(clenove(pack()).join() === '1,1,1,5' && pack().smecka!.puvodne === 6, 'posila přijde s plnými životy');
+  e = adjustNpcHpAll(e, id, -5);
+  assert(clenove(pack()).length === 0 && pack().hp.current === 0, 'poslední padl');
+  e = adjustNpcHp(e, id, -5);
+  assert(clenove(pack()).length === 0, 'mrtvé smečce už nic neublíží');
+
+  let big = addSmecka(emptyEncounter(), krysa, 2, 4);
+  big = addClen(addClen(big, big.npcs[0].id), big.npcs[0].id);
+  assert(big.npcs[0].smecka!.puvodne === 4, 'posily nad původní počet zvednou i původní počet');
+  const druha = addSmecka(addSmecka(emptyEncounter(), krysa, 3), krysa, 3);
+  assert(druha.npcs.map((n) => n.name).join() === 'Krysy,Krysy 2' && druha.npcs[1].smecka!.naraz === 4, 'druhá smečka dostane číslo, „naráz“ má výchozí 4');
+
+  // A plain monster still behaves as before and old saves load without the field.
+  let sam = addNpcs(emptyEncounter(), { name: 'Zlobr', hp: 20, uc: '9', oc: 5, iniciativa: 0 });
+  sam = adjustNpcHp(sam, sam.npcs[0].id, -25);
+  assert(sam.npcs[0].hp.current === 0, 'obyčejná nestvůra neklesne pod 0');
+  sam = adjustNpcHpAll(adjustNpcHp(sam, sam.npcs[0].id, 3), sam.npcs[0].id, -1);
+  assert(sam.npcs[0].hp.current === 2 && sam.npcs[0].smecka === undefined, 'obyčejná nestvůra: +/− jako dřív, bez smečky');
+  const broken = normalizeEncounter({ npcs: [{ id: 'x', hp: { current: 0, max: 5 }, smecka: { dalsi: [9, 0, 'a', 2] } }] })!;
+  assert(clenove(broken.npcs[0]).join() === '5,5,2' && broken.npcs[0].hp.current === 5 && broken.npcs[0].smecka!.puvodne === 5, 'poškozená smečka se při načtení srovná');
+}
+
 // Tvorba postavy (str. 26–31): the wizard's builder.
 {
   const { buildCharacter, mimoRozsah, pocatecniPenize } = await import('../src/state/newCharacter');

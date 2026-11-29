@@ -23,6 +23,7 @@ The UI is in Czech; code and comments are in English.
 A second page of the same build for the Dungeon Master, meant for a laptop behind the screen. The PJ drops the players' JSON files onto the page (or picks them with *Načíst postavy*) and gets:
 
 - **Družina v boji** – one row per character with životy (coloured when wounded / vyřazen), ÚČ, OČ, iniciativa, ranged ÚČ per range band, magenergie, current postih and naložení. Sortable by name, initiative or HP.
+- **Nestvůry / smečka** – the line under the table adds monsters and NPCs to the same initiative order. With *Smečka* ticked, several of a kind become one row with one attack: every member beyond the first adds +1 to its ÚČ, capped by how many can reach a hero at once (*Naráz*: 4 man-sized, 6 small). *první* wounds the one in front and the damage left after a kill carries on to the next; *všichni* is an area hit. The count turns gold once half the pack is down. This is a house rule (`rules/smecka.ts`), not from the rulebook.
 - **Postavy** – a read-only card per character; *Podrobnosti* unfolds vlastnosti, abilities with their % (postřeh included, for secret rolls), known spells, inventory, backstory and the latest log entries.
 
 - **Kronika družiny** – the same chronicle as in the sheet (both pages share one origin, so on one device it is literally the same data). A `kronika.json` dropped on the page together with the character files is merged into it.
@@ -99,6 +100,7 @@ src/
 │   ├── tables.ts         # rulebook tables (bonus, nosnost, zatížení)
 │   ├── derived.ts        # every computed stat
 │   ├── abilities.ts      # ability availability, % chance, can-cast
+│   ├── smecka.ts         # house rule: a pack of monsters as one attacker
 │   └── money.ts
 ├── data/                 # static content: item catalog, abilities, spells
 └── types/
