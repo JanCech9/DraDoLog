@@ -82,7 +82,6 @@ src/
 ├── App.tsx               # layout, tab navigation, import/export
 ├── components/
 │   ├── InfoDialog.tsx    # about + guide
-│   ├── LegacyChronicle.tsx  # transitional: download of entries written in the old in-app Kronika
 │   └── NewCharacterWizard.tsx  # Nová postava: the creation steps
 ├── main.tsx              # fonts, persistent storage, mount
 ├── index.css

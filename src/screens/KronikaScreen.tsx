@@ -4,7 +4,6 @@
 import { useState } from 'react';
 import { KRONIKA } from '../data/kronika';
 import { formatDay, type ChronicleEntry } from '../data/chronicle';
-import { LegacyChronicle } from '../components/LegacyChronicle';
 
 export function KronikaScreen() {
   // The latest session is open for reading; the rest unfold on a tap.
@@ -14,7 +13,6 @@ export function KronikaScreen() {
     <section className="kronika">
       <h2 className="heading">Kronika družiny</h2>
 
-      <LegacyChronicle />
 
       {KRONIKA.length === 0 ? (
         <p className="note">Kronika je zatím prázdná. První zápis přibude po dalším sezení.</p>
