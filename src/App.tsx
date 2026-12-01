@@ -1,6 +1,5 @@
 import { useRef, useState } from 'react';
 import { useCharacter } from './state/useCharacter';
-import { useChronicle } from './state/useChronicle';
 import { PostavaScreen } from './screens/PostavaScreen';
 import { SchopnostiScreen } from './screens/SchopnostiScreen';
 import { VybavaScreen } from './screens/VybavaScreen';
@@ -21,17 +20,11 @@ const TABS: Array<{ id: Tab; label: string }> = [
 
 export default function App() {
   const store = useCharacter();
-  const chronicle = useChronicle();
   const [tab, setTab] = useState<Tab>('boj');
   const fileInput = useRef<HTMLInputElement>(null);
 
   async function onImport(file: File | undefined) {
     if (!file) return;
-    // A kronika.json picked here by mistake is merged into the chronicle, not rejected.
-    if (await chronicle.importFile(file)) {
-      setTab('kronika');
-      return;
-    }
     try {
       await store.importJson(file);
     } catch {
@@ -75,7 +68,7 @@ export default function App() {
         {tab === 'boj' && <BojScreen store={store} />}
         {tab === 'kronika' && (
           <div className="screen">
-            <KronikaScreen store={chronicle} defaultAuthor={store.character.identity.name} />
+            <KronikaScreen />
           </div>
         )}
       </main>

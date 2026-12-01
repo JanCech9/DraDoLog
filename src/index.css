@@ -421,31 +421,24 @@ button:disabled {
   max-width: 44rem;
 }
 
-.kronika__bar {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 0.4rem 0.75rem;
-  border-bottom: 1px solid var(--line);
-}
-
-.kronika__bar .heading {
+.kronika > .heading {
   margin-top: 0;
-  border-bottom: none;
-}
-
-.kronika__actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem;
-  padding-bottom: 0.35rem;
 }
 
 .kronika__list {
   list-style: none;
   margin: 0;
   padding: 0;
+}
+
+/* leftovers of the in-app chronicle, see LegacyChronicle.tsx */
+.kronika__legacy {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.75rem;
+  border: 1px dashed var(--line);
+  border-radius: 4px;
 }
 
 .zapis {
@@ -478,16 +471,11 @@ button:disabled {
   color: var(--verdigris);
 }
 
-.zapis__body,
-.zapis__form {
+.zapis__body {
   display: flex;
   flex-direction: column;
   gap: 0.6rem;
   padding-bottom: 0.9rem;
-}
-
-.zapis__form {
-  padding-top: 0.75rem;
 }
 
 .zapis__text {
@@ -497,12 +485,6 @@ button:disabled {
   font-family: var(--serif);
   font-size: 1.05rem;
   line-height: 1.55;
-}
-
-/* its own row: a Czech date ("25. 11. 2026") needs the width on a phone */
-.zapis__date-field {
-  flex: none;
-  max-width: 13rem;
 }
 
 .zapis__actions {

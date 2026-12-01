@@ -8,10 +8,8 @@ import { RECEPTY } from '../src/data/recipes';
 import { createCharacter } from '../src/state/defaultCharacter';
 import { proctoNeovlada } from '../src/rules/restrictions';
 import { dnyJidla, formatDny, snistDen } from '../src/rules/food';
-import {
-  addEntry, createEntry, describeMerge, emptyChronicle, formatDay, knownNames, mergeChronicles,
-  normalizeChronicle, removeEntry, updateEntry, visibleEntries,
-} from '../src/state/chronicle';
+import { readdirSync, readFileSync } from 'node:fs';
+import { entryToFile, formatDay, parseEntry, slugify, sortEntries } from '../src/data/chronicle';
 import type { Item } from '../src/types/character';
 
 const assert = (cond: unknown, msg: string) => { if (!cond) throw new Error('FAIL: ' + msg); console.log('ok  ', msg); };
@@ -273,44 +271,34 @@ assert(RECEPTY.every((r) => !('vyroba' in r)), 'recepty nemají dobu výroby –
   assert(formatDny(1) === '1 den' && formatDny(3) === '3 dny' && formatDny(7) === '7 dní', 'skloňování dnů');
 }
 
-// Kronika: two people write on their own devices, files are merged by entry id, newer edit wins.
+// Kronika: one hand-written file per session in src/data/kronika/, bundled with the app.
 {
-  const t0 = Date.UTC(2026, 10, 21, 18);
-  const prvni = createEntry({ title: 'Noc v hvozdu', date: '2026-11-07', author: 'Bran', pj: 'Olda' }, t0);
-  const moje = addEntry(emptyChronicle(), prvni);
-  assert(moje.entries[0].createdAt === t0 && moje.entries[0].updatedAt === t0, 'nový zápis má čas vzniku i úpravy');
+  const e = parseEntry('./kronika/2026-11-21-shledani-bratru.md', '---\r\ntitle: Shledání bratrů\r\npj: "Honza"\r\n---\r\n\r\nPrvní odstavec.\r\n\r\nDruhý: s dvojtečkou.\r\n');
+  assert(e.id === '2026-11-21-shledani-bratru' && e.date === '2026-11-21', 'datum a id zápisu jsou z názvu souboru');
+  assert(e.title === 'Shledání bratrů' && e.pj === 'Honza', 'název a PJ z hlavičky (uvozovky nevadí)');
+  assert(e.text === 'První odstavec.\n\nDruhý: s dvojtečkou.', 'text bez hlavičky, CRLF → LF');
 
-  // The other player got my file, fixed the title and added a later session.
-  const druhy = createEntry({ title: 'Důl pod Skalicí', date: '2026-11-21', author: 'Olda', pj: 'Bran' }, t0 + 2000);
-  const jeho = addEntry(updateEntry(moje, prvni.id, { title: 'Noc v Mlžném hvozdu' }, t0 + 1000), druhy);
+  const holy = parseEntry('2026-12-05-noc-v-hvozdu.md', 'Jen text.\n');
+  assert(holy.title === 'Noc v hvozdu' && holy.pj === '' && holy.text === 'Jen text.', 'bez hlavičky: název z názvu souboru');
+  const bezData = parseEntry('poznamky.md', '---\ntitle: Poznámky\n---\n');
+  assert(bezData.date === '' && bezData.title === 'Poznámky' && bezData.text === '', 'soubor bez data v názvu nespadne');
 
-  const m = mergeChronicles(moje, jeho);
-  assert(m.added === 1 && m.updated === 1 && m.removed === 0, `sloučení: 1 nový, 1 upravený (got ${m.added}/${m.updated}/${m.removed})`);
-  assert(visibleEntries(m.chronicle).map((e) => e.title).join('|') === 'Důl pod Skalicí|Noc v Mlžném hvozdu', 'nejnovější sezení je nahoře');
-  assert(describeMerge(m) === 'Kronika: 1 nový zápis, 1 upravený.', `popis sloučení (got ${describeMerge(m)})`);
+  assert(sortEntries([holy, bezData, e]).map((x) => x.id).join() === '2026-12-05-noc-v-hvozdu,2026-11-21-shledani-bratru,poznamky', 'nejnovější sezení nahoře, nedatované dole');
+  assert(formatDay('2026-11-21') === '21. listopadu 2026' && formatDay('') === '', `datum česky (got ${formatDay('2026-11-21')})`);
 
-  const znovu = mergeChronicles(m.chronicle, jeho);
-  assert(znovu.chronicle === m.chronicle && znovu.added + znovu.updated + znovu.removed === 0, 'stejný soubor podruhé nic nezmění (stejný objekt)');
-  assert(mergeChronicles(m.chronicle, moje).chronicle === m.chronicle, 'starší kopie novější úpravu nepřepíše');
+  assert(slugify('Noc v Mlžném hvozdu!') === 'noc-v-mlznem-hvozdu', 'název souboru bez diakritiky');
+  const file = entryToFile(e);
+  const zpet = parseEntry(file.name, file.content);
+  assert(file.name === '2026-11-21-shledani-bratru.md' && JSON.stringify(zpet) === JSON.stringify(e), 'zápis → soubor → zápis beze změny');
 
-  // A delete is a tombstone: it wins over the older live copy and does not come back.
-  const smazano = removeEntry(m.chronicle, druhy.id, t0 + 3000);
-  assert(visibleEntries(smazano).length === 1 && smazano.entries.length === 2, 'smazaný zápis zmizí ze seznamu, náhrobek zůstane');
-  const uNej = mergeChronicles(jeho, smazano);
-  assert(uNej.removed === 1 && visibleEntries(uNej.chronicle).length === 1, 'smazání se sloučením přenese k ostatním');
-  assert(mergeChronicles(smazano, jeho).chronicle === smazano, 'starý soubor smazaný zápis nevzkřísí');
-  assert(updateEntry(smazano, druhy.id, { title: 'x' }).entries.find((e) => e.id === druhy.id)!.title === '', 'smazaný zápis nejde upravit');
-
-  // File round-trip and rejects.
-  const zpet = normalizeChronicle(JSON.parse(JSON.stringify(smazano)))!;
-  assert(JSON.stringify(zpet) === JSON.stringify(smazano), 'kronika přežije uložení a načtení beze změny');
-  assert(normalizeChronicle(createCharacter()) === null, 'soubor postavy není kronika');
-  assert(normalizeChronicle({ kind: 'kronika', version: 2, entries: [] }) === null, 'novější verzi kroniky odmítne');
-  const spravena = normalizeChronicle({ kind: 'kronika', version: 1, entries: [{ id: 'a', date: 'včera', updatedAt: t0 }, { id: 'a' }, { title: 'bez id' }, null] })!;
-  assert(spravena.entries.length === 1 && /^\d{4}-\d{2}-\d{2}$/.test(spravena.entries[0].date) && spravena.entries[0].text === '', 'poškozené zápisy: duplicity a bez id pryč, špatné datum opraveno');
-
-  assert(knownNames(m.chronicle).join() === 'Bran,Olda', 'jména pro našeptávač bez duplicit');
-  assert(formatDay('2026-11-21') === '21. listopadu 2026', `datum česky (got ${formatDay('2026-11-21')})`);
+  // The real files: a misnamed one would show up undated at the bottom, so catch it here.
+  const dir = new URL('../src/data/kronika/', import.meta.url);
+  const soubory = readdirSync(dir).filter((f) => !f.startsWith('_'));
+  for (const f of soubory) {
+    const zapis = parseEntry(f, readFileSync(new URL(f, dir), 'utf8'));
+    assert(/^\d{4}-\d{2}-\d{2}-.+\.md$/.test(f) && !Number.isNaN(Date.parse(zapis.date)), `kronika/${f}: název RRRR-MM-DD-nazev.md`);
+  }
+  console.log(`ok   ${soubory.length} zápisů v kronice`);
 }
 
 console.log(`ok   ${cat.length} catalog items, ${KOUZLA.length} spells, ${RECEPTY.length} recipes, ${SCHOPNOSTI.length} abilities`);
