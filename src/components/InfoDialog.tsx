@@ -74,7 +74,7 @@ function PlayerGuide() {
       <Section title="Rychlý start">
         <ol>
           <li>
-            <strong>Nová postava</strong> (nahoře) – krok za krokem: jméno, rasa, povolání, přesvědčení, hody na
+            <strong>Nová postava</strong> (dole pod <strong>Více</strong>) – krok za krokem: jméno, rasa, povolání, přesvědčení, hody na
             vlastnosti, životy, počáteční peníze a nákup výbavy. Rasa a povolání se pak už nemění.
           </li>
           <li>
@@ -104,6 +104,11 @@ function PlayerGuide() {
           <dd>Zápisy ze sezení – co se stalo a kdo vedl hru. Jen ke čtení, pro všechny stejná.</dd>
           <dt>Pravidla</dt>
           <dd>Tahák: co hrajeme jinak než kniha (bez útočnosti, střelba jedním číslem, smečka…) a pravidla ve zkratce.</dd>
+          <dt>Více</dt>
+          <dd>
+            Na telefonu se sem schovají Kronika a Pravidla. Vždy tu najdeš Novou postavu, Poslat PJ a zálohu – Uložit
+            zálohu a Načíst.
+          </dd>
         </dl>
       </Section>
 
@@ -118,7 +123,7 @@ function PlayerGuide() {
         <ul>
           <li>Vše se ukládá samo, ale jen v tomto prohlížeči na tomto zařízení.</li>
           <li>
-            <strong>Uložit zálohu</strong> stáhne postavu jako soubor JSON, <strong>Načíst</strong> ji z něj obnoví.
+            Pod <strong>Více</strong>: <strong>Uložit zálohu</strong> stáhne postavu jako soubor JSON, <strong>Načíst</strong> ji z něj obnoví.
           </li>
           <li>
             Deník drží jednu postavu. <strong>Nová postava</strong> tu současnou nahradí – před tím si ji ulož.
@@ -129,7 +134,7 @@ function PlayerGuide() {
 
       <Section title="Poslat PJ">
         <p>
-          <strong>Poslat PJ</strong> otevře sdílení telefonu (Messenger, WhatsApp, e-mail…) se souborem postavy. Kde
+          <strong>Více → Poslat PJ</strong> otevře sdílení telefonu (Messenger, WhatsApp, e-mail…) se souborem postavy. Kde
           sdílení nejde, soubor se jen stáhne. PJ si ho načte v <a href="./pj.html">pohledu Pána jeskyně</a>. Nic se
           neposílá samo – PJ vidí čísla z chvíle, kdy jsi soubor poslal.
         </p>

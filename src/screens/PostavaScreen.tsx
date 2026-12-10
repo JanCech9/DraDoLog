@@ -61,12 +61,12 @@ export function PostavaScreen({ store }: { store: CharacterStore }) {
       </label>
       {!character.identity.name && (
         <p className="note">
-          Novou postavu založíš tlačítkem <strong>Nová postava</strong> nahoře – projde tě rasou, povoláním, hody na
+          Novou postavu založíš přes <strong>Více → Nová postava</strong> dole – projde tě rasou, povoláním, hody na
           vlastnosti, životy, penězi i nákupem výbavy.
         </p>
       )}
 
-      {/* Fixed at creation (Nová postava in the top bar); only the level and alignment move. */}
+      {/* Fixed at creation (Nová postava in the Více sheet); only the level and alignment move. */}
       <div className="field-row">
         <p className="field">
           <span>Rasa</span>
