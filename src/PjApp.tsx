@@ -6,6 +6,7 @@ import { CharacterCard } from './screens/pj/CharacterCard';
 import { PartyTable } from './screens/pj/PartyTable';
 import { NpcForm } from './screens/pj/NpcForm';
 import { KronikaScreen } from './screens/KronikaScreen';
+import { PravidlaScreen } from './screens/PravidlaScreen';
 import { InfoButton } from './components/InfoDialog';
 
 const ORDERS: Array<{ id: Order; label: string }> = [
@@ -160,6 +161,7 @@ export default function PjApp() {
         )}
 
         <KronikaScreen />
+        <PravidlaScreen />
       </main>
     </div>
   );

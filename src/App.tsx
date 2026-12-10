@@ -5,10 +5,11 @@ import { SchopnostiScreen } from './screens/SchopnostiScreen';
 import { VybavaScreen } from './screens/VybavaScreen';
 import { BojScreen } from './screens/BojScreen';
 import { KronikaScreen } from './screens/KronikaScreen';
+import { PravidlaScreen } from './screens/PravidlaScreen';
 import { InfoButton } from './components/InfoDialog';
 import { NewCharacterButton } from './components/NewCharacterWizard';
 
-type Tab = 'postava' | 'schopnosti' | 'vybava' | 'boj' | 'kronika';
+type Tab = 'postava' | 'schopnosti' | 'vybava' | 'boj' | 'kronika' | 'pravidla';
 
 const TABS: Array<{ id: Tab; label: string }> = [
   { id: 'postava', label: 'Postava' },
@@ -16,6 +17,7 @@ const TABS: Array<{ id: Tab; label: string }> = [
   { id: 'vybava', label: 'Výbava' },
   { id: 'boj', label: 'Boj' },
   { id: 'kronika', label: 'Kronika' },
+  { id: 'pravidla', label: 'Pravidla' },
 ];
 
 export default function App() {
@@ -69,6 +71,11 @@ export default function App() {
         {tab === 'kronika' && (
           <div className="screen">
             <KronikaScreen />
+          </div>
+        )}
+        {tab === 'pravidla' && (
+          <div className="screen">
+            <PravidlaScreen />
           </div>
         )}
       </main>

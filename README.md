@@ -12,6 +12,7 @@ The UI is in Czech; code and comments are in English.
 - **Výbava** – inventory with weapons, ranged weapons, armour and misc items; catalog of predefined items; money in měďáky; carrying capacity and encumbrance level.
 - **Boj** – big HP counter (±1 / ±5), útočné číslo, útočné číslo na dálku (one number from the equipped ranged / thrown weapon), obranné číslo, iniciativa.
 - **Kronika** – the group's chronicle, read-only: one entry per session (date, title, who was PJ, text). The entries are Markdown files in the repo and ship with the build, so everyone sees the same chronicle – see [Kronika](#kronika) below.
+- **Pravidla** – a cheat sheet of the rules as the group plays them: first *Hrajeme jinak než kniha* (every house rule next to what the book says, with the page), then *Pravidla ve zkratce* in fold-out sections, where the lines that differ from the book carry a *u nás* tag. Static text in `screens/PravidlaScreen.tsx`; the PJ view shows the same component at the end of the page.
 - **Activity log** – last 100 changes (HP, mag, XP, money, items) with **undo** of the last 10 actions of the visit (snapshot-based, so a purchase or a level-up is reverted whole).
 - **Persistence** – auto-saved to `localStorage`, with persistent storage requested so the browser does not evict it; manual backup/restore as JSON (*Uložit zálohu* / *Načíst*).
 - **Installable** – a PWA: *Add to Home Screen* gives a full-screen app that works offline; on iOS it also exempts the sheet from Safari's 7-day storage wipe. Fonts are self-hosted (`@fontsource`), so nothing is fetched from Google.
@@ -27,6 +28,7 @@ A second page of the same build for the Dungeon Master, meant for a laptop behin
 - **Postavy** – a read-only card per character; *Podrobnosti* unfolds vlastnosti, abilities with their % (postřeh included, for secret rolls), known spells, inventory, backstory and the latest log entries.
 
 - **Kronika družiny** – the same chronicle as in the sheet, so the PJ has last session's events at hand.
+- **Pravidla** – the same cheat sheet as the sheet's *Pravidla* tab.
 
 The party is kept in `localStorage` (`drd-sheet:party`) so it survives a reload. Re-importing a character's file replaces the old snapshot – matched by the character's stable `id`, or by name for files exported before ids existed. Nothing is ever sent anywhere: the PJ sees the numbers as of the moment the player exported the file, and asks for a new file when he wants fresh ones.
 
@@ -94,6 +96,7 @@ src/
 │   ├── VybavaScreen.tsx
 │   ├── BojScreen.tsx
 │   ├── KronikaScreen.tsx # the group's chronicle, read-only (also a section of the PJ view)
+│   ├── PravidlaScreen.tsx # house rules vs the book + the rules in short (also in the PJ view)
 │   └── pj/               # read-only components of the PJ view
 │       ├── PartyTable.tsx
 │       ├── CharacterCard.tsx
@@ -124,7 +127,7 @@ src/
 - **English keys, Czech labels.** Types use ASCII keys (`bojovnik`, `sil`, …); everything shown to the user comes from the `*_LABELS` maps in `types/character.ts`.
 - **Money in měďáky.** Stored in the smallest coin to avoid rounding when splitting loot. Coins also count toward carried weight.
 - **Versioned saves.** `Character.version` is checked on load/import; older versions are migrated in `normalizeCharacter()`, newer ones are rejected. Every character carries a stable `id` (filled in on load for older saves) – it is what the PJ view matches re-imports on, and the natural key should the party ever sync live.
-- **House simplifications.** The sheet deliberately leaves out parts of the rulebook the group does not play with: weapons have no útočnost (damage is the plain difference of the rolls), ranged combat is a single *ÚČ na dálku* with no range bands and no ammo bookkeeping, and alchemy is limited only by magenergie and suroviny – recipes carry no production time.
+- **House simplifications.** The sheet deliberately leaves out parts of the rulebook the group does not play with: weapons have no útočnost (damage is the plain difference of the rolls), ranged combat is a single *ÚČ na dálku* with no range bands and no ammo bookkeeping, and alchemy is limited only by magenergie and suroviny – recipes carry no production time. The players see the same list on the *Pravidla* tab – when a house rule changes, update `ZMENY` in `screens/PravidlaScreen.tsx` along with the code.
 - **Two pages, one rules engine.** `/pj.html` is a second Vite entry that reuses `rules/`, `data/` and `types/`; nothing about the rules is duplicated there.
 
 ## Adapting the rules

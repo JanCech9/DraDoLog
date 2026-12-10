@@ -102,6 +102,8 @@ function PlayerGuide() {
           <dd>Velké počítadlo životů, ÚČ, ÚČ na dálku, OČ, iniciativa, magenergie, odpočinek a jídlo (Najíst se ubere denní příděl).</dd>
           <dt>Kronika</dt>
           <dd>Zápisy ze sezení – co se stalo a kdo vedl hru. Jen ke čtení, pro všechny stejná.</dd>
+          <dt>Pravidla</dt>
+          <dd>Tahák: co hrajeme jinak než kniha (bez útočnosti, střelba jedním číslem, smečka…) a pravidla ve zkratce.</dd>
         </dl>
       </Section>
 
@@ -190,6 +192,8 @@ function PjGuide() {
           </dd>
           <dt>Kronika družiny</dt>
           <dd>Stejná kronika jako v deníku hráče, jen ke čtení – ať máš po ruce, co se dělo minule.</dd>
+          <dt>Pravidla</dt>
+          <dd>Na konci stránky je stejný tahák jako v deníku: změny proti knize a pravidla ve zkratce.</dd>
         </dl>
       </Section>
 
