@@ -101,7 +101,9 @@ function PlayerGuide() {
           <dt>Boj</dt>
           <dd>Velké počítadlo životů, ÚČ, ÚČ na dálku, OČ, iniciativa, magenergie, odpočinek a jídlo (Najíst se ubere denní příděl).</dd>
           <dt>Kronika</dt>
-          <dd>Společné zápisy ze sezení – co se stalo, kdo vedl hru a kdo to sepsal.</dd>
+          <dd>Zápisy ze sezení – co se stalo a kdo vedl hru. Jen ke čtení, pro všechny stejná.</dd>
+          <dt>Pravidla</dt>
+          <dd>Tahák: co hrajeme jinak než kniha (bez útočnosti, střelba jedním číslem, smečka…) a pravidla ve zkratce.</dd>
         </dl>
       </Section>
 
@@ -135,9 +137,8 @@ function PlayerGuide() {
 
       <Section title="Kronika družiny">
         <p>
-          Zápis se ukládá sám už při psaní. <strong>Poslat kroniku</strong> ji pošle ostatním jako soubor,{' '}
-          <strong>Načíst kroniku</strong> cizí soubor sloučí s tvou kronikou: nové zápisy přibudou, u stejného zápisu
-          vyhraje novější úprava a smazané zmizí. Nic se nepřepisuje celé, takže psát může kdokoli z družiny.
+          Kronika je součást aplikace a všichni vidí tu samou. Nové zápisy přibývají s aktualizací – když po sezení
+          nový zápis nevidíš, zavři aplikaci a otevři ji znovu.
         </p>
       </Section>
 
@@ -190,10 +191,9 @@ function PjGuide() {
             tajné hody), kouzla, výbavu, příběh a poslední změny.
           </dd>
           <dt>Kronika družiny</dt>
-          <dd>
-            Stejná kronika jako v deníku hráče – tady se pohodlně píše na klávesnici. Soubor <em>kronika.json</em>{' '}
-            stačí přetáhnout na stránku spolu s postavami; zápisy se sloučí.
-          </dd>
+          <dd>Stejná kronika jako v deníku hráče, jen ke čtení – ať máš po ruce, co se dělo minule.</dd>
+          <dt>Pravidla</dt>
+          <dd>Na konci stránky je stejný tahák jako v deníku: změny proti knize a pravidla ve zkratce.</dd>
         </dl>
       </Section>
 

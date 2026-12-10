@@ -284,7 +284,8 @@
   margin-top: 0.25rem;
 }
 
-/* the chronicle is the last section of the page */
-.app--pj .kronika {
+/* the chronicle and the rules close the page */
+.app--pj .kronika,
+.app--pj .pravidla {
   margin-top: 1.5rem;
 }

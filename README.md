@@ -11,7 +11,8 @@ The UI is in Czech; code and comments are in English.
 - **Schopnosti** – class abilities unlocked by level (passive, percentage-based, active with mag cost). Casters can learn and cast spells.
 - **Výbava** – inventory with weapons, ranged weapons, armour and misc items; catalog of predefined items; money in měďáky; carrying capacity and encumbrance level.
 - **Boj** – big HP counter (±1 / ±5), útočné číslo, útočné číslo na dálku (one number from the equipped ranged / thrown weapon), obranné číslo, iniciativa.
-- **Kronika** – the group's chronicle: one entry per session (date, title, text, who was PJ, who wrote it). Entries save as they are typed. It is shared as a file like the sheets are (*Poslat kroniku* / *Načíst kroniku*), but an import **merges** instead of replacing, so anyone in the group can write – see [Kronika](#kronika) below.
+- **Kronika** – the group's chronicle, read-only: one entry per session (date, title, who was PJ, text). The entries are Markdown files in the repo and ship with the build, so everyone sees the same chronicle – see [Kronika](#kronika) below.
+- **Pravidla** – a cheat sheet of the rules as the group plays them: first *Hrajeme jinak než kniha* (every house rule next to what the book says, with the page), then *Pravidla ve zkratce* in fold-out sections, where the lines that differ from the book carry a *u nás* tag. Static text in `screens/PravidlaScreen.tsx`; the PJ view shows the same component at the end of the page.
 - **Activity log** – last 100 changes (HP, mag, XP, money, items) with **undo** of the last 10 actions of the visit (snapshot-based, so a purchase or a level-up is reverted whole).
 - **Persistence** – auto-saved to `localStorage`, with persistent storage requested so the browser does not evict it; manual backup/restore as JSON (*Uložit zálohu* / *Načíst*).
 - **Installable** – a PWA: *Add to Home Screen* gives a full-screen app that works offline; on iOS it also exempts the sheet from Safari's 7-day storage wipe. Fonts are self-hosted (`@fontsource`), so nothing is fetched from Google.
@@ -26,19 +27,32 @@ A second page of the same build for the Dungeon Master, meant for a laptop behin
 - **Nestvůry / smečka** – the line under the table adds monsters and NPCs to the same initiative order. With *Smečka* ticked, several of a kind become one row with one attack: every member beyond the first adds +1 to its ÚČ, capped by how many can reach a hero at once (*Naráz*: 4 man-sized, 6 small). *první* wounds the one in front and the damage left after a kill carries on to the next; *všichni* is an area hit. The count turns gold once half the pack is down. This is a house rule (`rules/smecka.ts`), not from the rulebook.
 - **Postavy** – a read-only card per character; *Podrobnosti* unfolds vlastnosti, abilities with their % (postřeh included, for secret rolls), known spells, inventory, backstory and the latest log entries.
 
-- **Kronika družiny** – the same chronicle as in the sheet (both pages share one origin, so on one device it is literally the same data). A `kronika.json` dropped on the page together with the character files is merged into it.
+- **Kronika družiny** – the same chronicle as in the sheet, so the PJ has last session's events at hand.
+- **Pravidla** – the same cheat sheet as the sheet's *Pravidla* tab.
 
 The party is kept in `localStorage` (`drd-sheet:party`) so it survives a reload. Re-importing a character's file replaces the old snapshot – matched by the character's stable `id`, or by name for files exported before ids existed. Nothing is ever sent anywhere: the PJ sees the numbers as of the moment the player exported the file, and asks for a new file when he wants fresh ones.
 
 ## Kronika
 
-The chronicle lives in `localStorage` (`drd-sheet:chronicle`) and travels as `kronika.json`. Because several people write it and there is no server, importing a file merges it entry by entry:
+The chronicle is content, not user data: one file per session in `src/data/kronika/`, collected at build time with `import.meta.glob`. There is nothing to sync – deploying the app is what shares it. One person writes, everyone reads.
 
-- entries are matched by `id`; an entry only one side has is added,
-- where both sides have it, the one with the later `updatedAt` wins as a whole (no per-field merge),
-- a deleted entry stays in the data as an emptied tombstone (`deleted: true`), so an older file from someone else cannot bring it back.
+To add a session, copy `src/data/kronika/_sablona.md` to `YYYY-MM-DD-some-name.md` (the day of the session), fill it in, commit and deploy:
 
-The merge is idempotent and order-independent, so it does not matter who sends the file to whom or how often. The same file format is what a future live sync would push around. The file pickers tell the two file kinds apart by `kind: "kronika"`: a chronicle picked in *Načíst* or dropped on the PJ page is routed to the chronicle instead of being rejected as a broken sheet.
+```md
+---
+title: Shledání bratrů
+pj: Honza
+---
+
+What happened, as plain text. Blank lines separate paragraphs.
+```
+
+- The date comes from the file name; `title` falls back to the rest of the file name, `pj` is optional.
+- The text is shown as written (`white-space: pre-wrap`) – it is not rendered as Markdown.
+- Files starting with `_` are not bundled. `npm test` checks that every other file is named with a date and has text.
+- The app is a PWA with `autoUpdate`: a phone picks the new build up in the background, so a new entry may need the app opened a second time to appear.
+
+An earlier version let everyone write entries in the app (`localStorage`, `drd-sheet:chronicle`). `components/LegacyChronicle.tsx` offers anyone who still has such entries a download in the new file format; delete it once nobody needs it.
 
 ## Tech stack
 
@@ -81,7 +95,8 @@ src/
 │   ├── SchopnostiScreen.tsx
 │   ├── VybavaScreen.tsx
 │   ├── BojScreen.tsx
-│   ├── KronikaScreen.tsx # the group's chronicle (also a section of the PJ view)
+│   ├── KronikaScreen.tsx # the group's chronicle, read-only (also a section of the PJ view)
+│   ├── PravidlaScreen.tsx # house rules vs the book + the rules in short (also in the PJ view)
 │   └── pj/               # read-only components of the PJ view
 │       ├── PartyTable.tsx
 │       ├── CharacterCard.tsx
@@ -90,8 +105,6 @@ src/
 │   ├── useCharacter.ts   # the store: all mutations, log, undo, persistence
 │   ├── newCharacter.ts   # Tvorba postavy: draft → complete level-1 character (pure)
 │   ├── characterFile.ts  # JSON file export, download and Web Share
-│   ├── chronicle.ts      # Kronika: entries, merge, file format (pure functions)
-│   ├── useChronicle.ts   # Kronika hook: persistence, cross-tab sync, import/share
 │   ├── party.ts          # PJ's party: merge, persistence (pure functions)
 │   ├── useParty.ts       # PJ's party hook
 │   ├── storage.ts        # navigator.storage.persist()
@@ -102,7 +115,7 @@ src/
 │   ├── abilities.ts      # ability availability, % chance, can-cast
 │   ├── smecka.ts         # house rule: a pack of monsters as one attacker
 │   └── money.ts
-├── data/                 # static content: item catalog, abilities, spells
+├── data/                 # static content: item catalog, abilities, spells, kronika/ (one .md per session)
 └── types/
     └── character.ts      # domain model + Czech UI labels
 ```
@@ -114,7 +127,7 @@ src/
 - **English keys, Czech labels.** Types use ASCII keys (`bojovnik`, `sil`, …); everything shown to the user comes from the `*_LABELS` maps in `types/character.ts`.
 - **Money in měďáky.** Stored in the smallest coin to avoid rounding when splitting loot. Coins also count toward carried weight.
 - **Versioned saves.** `Character.version` is checked on load/import; older versions are migrated in `normalizeCharacter()`, newer ones are rejected. Every character carries a stable `id` (filled in on load for older saves) – it is what the PJ view matches re-imports on, and the natural key should the party ever sync live.
-- **House simplifications.** The sheet deliberately leaves out parts of the rulebook the group does not play with: weapons have no útočnost (damage is the plain difference of the rolls), ranged combat is a single *ÚČ na dálku* with no range bands and no ammo bookkeeping, and alchemy is limited only by magenergie and suroviny – recipes carry no production time.
+- **House simplifications.** The sheet deliberately leaves out parts of the rulebook the group does not play with: weapons have no útočnost (damage is the plain difference of the rolls), ranged combat is a single *ÚČ na dálku* with no range bands and no ammo bookkeeping, and alchemy is limited only by magenergie and suroviny – recipes carry no production time. The players see the same list on the *Pravidla* tab – when a house rule changes, update `ZMENY` in `screens/PravidlaScreen.tsx` along with the code.
 - **Two pages, one rules engine.** `/pj.html` is a second Vite entry that reuses `rules/`, `data/` and `types/`; nothing about the rules is duplicated there.
 
 ## Adapting the rules
