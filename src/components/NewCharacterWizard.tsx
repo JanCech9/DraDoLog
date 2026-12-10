@@ -106,19 +106,7 @@ function toNewCharacter(d: Draft, purchases: Purchase[]): NewCharacterDraft | un
   };
 }
 
-export function NewCharacterButton({ store }: { store: CharacterStore }) {
-  const [open, setOpen] = useState(false);
-  return (
-    <>
-      <button type="button" className="chip chip--quiet" onClick={() => setOpen(true)}>
-        Nová postava
-      </button>
-      <NewCharacterDialog store={store} open={open} onClose={() => setOpen(false)} />
-    </>
-  );
-}
-
-function NewCharacterDialog({ store, open, onClose }: { store: CharacterStore; open: boolean; onClose: () => void }) {
+export function NewCharacterDialog({ store, open, onClose }: { store: CharacterStore; open: boolean; onClose: () => void }) {
   const ref = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {

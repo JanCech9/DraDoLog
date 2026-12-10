@@ -6,13 +6,14 @@ The UI is in Czech; code and comments are in English.
 
 ## Features
 
-- **Nová postava** – a step-by-step dialog in the top bar for Tvorba postavy (str. 26–31): identita (name, race, class, alignment – chosen or looked up from the 1k10 table), attributes with the race/class range and the dice to roll for it, computed starting HP and magenergie, starting money from the 1k6 roll (or a penniless start), and a shop step that spends it; the first weapon, armour and shield are equipped right away. Dice are still rolled at the table – the dialog only takes the results. Creating replaces the character in the sheet, so the last step offers a backup first.
+- **Nová postava** – a step-by-step dialog (opened from *Více*) for Tvorba postavy (str. 26–31): identita (name, race, class, alignment – chosen or looked up from the 1k10 table), attributes with the race/class range and the dice to roll for it, computed starting HP and magenergie, starting money from the 1k6 roll (or a penniless start), and a shop step that spends it; the first weapon, armour and shield are equipped right away. Dice are still rolled at the table – the dialog only takes the results. Creating replaces the character in the sheet, so the last step offers a backup first.
 - **Postava** – name, level, alignment, backstory, attributes (Síla, Obratnost, Odolnost, Inteligence, Charisma) with derived bonuses, XP and level-up. Race and class are fixed at creation and shown read-only.
 - **Schopnosti** – class abilities unlocked by level (passive, percentage-based, active with mag cost). Casters can learn and cast spells.
 - **Výbava** – inventory with weapons, ranged weapons, armour and misc items; catalog of predefined items; money in měďáky; carrying capacity and encumbrance level.
 - **Boj** – big HP counter (±1 / ±5), útočné číslo, útočné číslo na dálku (one number from the equipped ranged / thrown weapon), obranné číslo, iniciativa.
 - **Kronika** – the group's chronicle, read-only: one entry per session (date, title, who was PJ, text). The entries are Markdown files in the repo and ship with the build, so everyone sees the same chronicle – see [Kronika](#kronika) below.
 - **Pravidla** – a cheat sheet of the rules as the group plays them: first *Hrajeme jinak než kniha* (every house rule next to what the book says, with the page), then *Pravidla ve zkratce* in fold-out sections, where the lines that differ from the book carry a *u nás* tag. Static text in `screens/PravidlaScreen.tsx`; the PJ view shows the same component at the end of the page.
+- **Více** – the last slot of the tab bar opens a bottom sheet (`src/components/MoreSheet.tsx`). On a phone the bar shows only the four tabs used during play (Postava, Schopnosti, Výbava, Boj); Kronika and Pravidla are in the sheet and join the bar once the viewport is wider than the app column (34rem). The sheet also holds *Nová postava*, *Poslat PJ*, *Uložit zálohu* and *Načíst*. A tab added to `TABS` in `App.tsx` with a `hint` lands in the sheet, so the bar never has to grow.
 - **Activity log** – last 100 changes (HP, mag, XP, money, items) with **undo** of the last 10 actions of the visit (snapshot-based, so a purchase or a level-up is reverted whole).
 - **Persistence** – auto-saved to `localStorage`, with persistent storage requested so the browser does not evict it; manual backup/restore as JSON (*Uložit zálohu* / *Načíst*).
 - **Installable** – a PWA: *Add to Home Screen* gives a full-screen app that works offline; on iOS it also exempts the sheet from Safari's 7-day storage wipe. Fonts are self-hosted (`@fontsource`), so nothing is fetched from Google.
@@ -84,6 +85,7 @@ src/
 ├── App.tsx               # layout, tab navigation, import/export
 ├── components/
 │   ├── InfoDialog.tsx    # about + guide
+│   ├── MoreSheet.tsx     # "Více": secondary tabs + sheet-level actions
 │   └── NewCharacterWizard.tsx  # Nová postava: the creation steps
 ├── main.tsx              # fonts, persistent storage, mount
 ├── index.css

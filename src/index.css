@@ -606,12 +606,79 @@ button:disabled {
   box-shadow: inset 0 2px 0 var(--verdigris);
 }
 
-/* six tabs just fit a 360px phone; anything narrower gets smaller labels */
-@media (max-width: 359px) {
-  .tabs__tab {
-    padding-inline: 0.1rem;
-    font-size: 0.92rem;
+/* On a phone the bar holds the four tabs used during play plus "Více"; the secondary
+   tabs sit in that sheet. Past the width of the app column there is room for all of them. */
+@media (max-width: 33.99rem) {
+  .tabs__tab--secondary {
+    display: none;
   }
+
+  /* "Více" stands in for the secondary tab that is open */
+  .tabs__tab--holds-active {
+    color: var(--verdigris);
+    box-shadow: inset 0 2px 0 var(--verdigris);
+  }
+}
+
+@media (min-width: 34rem) {
+  .more__section--tabs {
+    display: none;
+  }
+}
+
+/* --- "Více" bottom sheet --- */
+
+.dialog.more {
+  /* pinned to the bottom edge, where the thumb already is */
+  margin: auto auto 0;
+  width: min(100%, 34rem);
+  max-width: 100%;
+  /* only as tall as its rows; without this the sheet stretches to max-height */
+  height: fit-content;
+  max-height: min(100% - 3rem, 44rem);
+  border-bottom: none;
+  border-radius: 10px 10px 0 0;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.more__heading {
+  margin: 0.9rem 0 0.2rem;
+  font-family: var(--sans);
+  font-size: 0.8rem;
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.more__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.more__list > li + li {
+  border-top: 1px solid var(--line);
+}
+
+.more__item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.05rem;
+  width: 100%;
+  padding: 0.7rem 0.25rem;
+  border: none;
+  border-radius: 0;
+  text-align: left;
+}
+
+.more__label {
+  font-family: var(--serif);
+  font-size: 1.1rem;
+}
+
+.more__item[aria-current] .more__label {
+  color: var(--verdigris);
 }
 
 /* --- dialogs (shared shell: about + guide, new-character wizard) --- */
